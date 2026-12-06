@@ -5,6 +5,7 @@ import {Chapter,Scene,Character,Location,Note,Usage,Analysis,GlobalUsage} from "
 import {env} from "./config.js";
 import {fail,id} from "./security.js";
 import {wordCount} from "./content.js";
+import {checkLocal} from "./local-continuity.js";
 import {isOutdated,groundIssues} from "./continuity-validation.js";
 export async function exportManuscript(req,res){
  const format=z.enum(["pdf","docx"]).parse(req.query.format);
@@ -18,13 +19,21 @@ export async function exportManuscript(req,res){
  else{const doc=new Document({sections:[{children:rows.map(r=>new Paragraph({text:r.text,...(r.level?{heading:[null,HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3][r.level]}:{})}))}]});res.type("application/vnd.openxmlformats-officedocument.wordprocessingml.document").send(await Packer.toBuffer(doc));}
 }
 export async function continuity(req,res){
- z.object({consentToExternalProcessing:z.literal(true)}).strict().parse(req.body);
- if(!env.AI_API_KEY||!env.AI_MODEL)fail(503,"AI is not configured");
+ const request=z.object({mode:z.enum(["local","openai"]).optional(),consentToExternalProcessing:z.boolean().optional()}).strict().parse(req.body);
+ const external=request.mode==="openai"||(!request.mode&&request.consentToExternalProcessing===true);
+ if(external&&request.consentToExternalProcessing!==true)fail(400,"External processing requires consent");
+ if(external&&(!env.AI_API_KEY||!env.AI_MODEL))fail(503,"AI is not configured");
  const s=await Scene.findOne({_id:id.parse(req.params.sceneId),projectId:req.project.id});if(!s)fail(404,"Scene not found");
  if(!s.content.trim())fail(422,"Write a scene before checking continuity");if(wordCount(s.content)>2000)fail(413,"Scene exceeds 2000 words");
  const scope={projectId:req.project.id};const [characters,locations,notes]=await Promise.all([Character.find({...scope,_id:{$in:s.linkedCharacterIds}}).lean(),Location.find({...scope,_id:{$in:s.linkedLocationIds}}).lean(),Note.find({...scope,_id:{$in:s.linkedNoteIds},isCanon:true}).lean()]);
  const refs=[...characters.map(({_id,name,age,appearance,personality,relationships,notes,version})=>({_id,name,age,appearance,personality,relationships,notes,version,kind:"character"})),...locations.map(({_id,name,region,description,culture,notes,version})=>({_id,name,region,description,culture,notes,version,kind:"location"})),...notes.map(({_id,title,content,version})=>({_id,title,content,version,kind:"note"}))];if(!refs.length)fail(422,"Link reference profiles first");
  const payload=JSON.stringify({scene:s.content,references:refs});if(refs.length>10||payload.length>30000)fail(413,"Analysis context too large");
+ if(!external){
+  if(!characters.length)fail(422,"Link a character profile for offline continuity checking");
+  const issues=groundIssues(checkLocal(s.content,characters),refs,s.content);
+  const analysis=await Analysis.create({projectId:s.projectId,sceneId:s._id,issues,contentVersion:s.contentVersion,referenceVersion:s.referenceVersion,referenceVersions:refs.map(r=>({entityId:r._id,kind:r.kind,version:r.version})),model:"local-rules",promptVersion:"1.0"});
+  return res.json({data:{...analysis.toObject(),outdated:await freshness(analysis)}});
+ }
  const day=new Date().toISOString().slice(0,10);const limit=Math.max(1,Number(env.AI_DAILY_LIMIT)||20);
  await Usage.updateOne({userId:req.userId,day},{$setOnInsert:{count:0}},{upsert:true});
  if(!await Usage.findOneAndUpdate({userId:req.userId,day,count:{$lt:limit}},{$inc:{count:1}}))fail(429,"Daily AI limit reached");
