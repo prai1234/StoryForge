@@ -1,0 +1,22 @@
+import express from "express";
+import mongoose from "mongoose";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
+import {ZodError} from "zod";
+import {fileURLToPath} from "node:url";
+import path from "node:path";
+import {env,validateConfig,production} from "./config.js";
+import {auth} from "./security.js";
+import {api} from "./routes.js";
+validateConfig();
+await mongoose.connect(env.MONGODB_URI);
+const app=express();
+app.disable("x-powered-by");app.use(helmet());app.use(express.json({limit:"2mb"}));app.use(cookieParser());
+app.use("/api",rateLimit({windowMs:60000,limit:300}),(_req,res,next)=>{res.set("Cache-Control","no-store");next();});
+app.use("/api/v1/auth",auth);app.use("/api/v1",api);
+app.use("/api",(_req,res)=>res.status(404).json({error:{message:"Endpoint not found"}}));
+if(production){const dir=fileURLToPath(new URL("../../frontend/dist/",import.meta.url));app.use(express.static(dir));app.get("/{*splat}",(_req,res)=>res.sendFile(path.join(dir,"index.html")));}
+app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const status=err instanceof ZodError?400:err.code===11000?409:err.status||500;res.status(status).json({error:{message:status>=500?"Server operation failed":err instanceof ZodError?"Invalid input":err.code===11000?"Duplicate record":err.message}});});
+const server=app.listen(Number(env.PORT)||5000,()=>console.log("StoryForge API ready"));
+for(const signal of ["SIGINT","SIGTERM"])process.once(signal,()=>server.close(async()=>{await mongoose.disconnect();process.exit(0);}));

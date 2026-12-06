@@ -1,0 +1,12 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {organize,filename,paragraphs,MAX_BYTES} from "../src/pdf-export/manuscript.js";
+const project={title:"Example"},chapters=[{_id:"b",order:1,title:"Second"},{_id:"a",order:0,title:"First"}],scene={_id:"s",chapterId:"a",order:0,title:"Opening",content:"Hello world."};
+test("chapter ordering",()=>assert.equal(organize(project,chapters,[scene]).chapters[0].title,"First"));
+test("scene ordering",()=>assert.deepEqual(organize(project,chapters,[{...scene,_id:"t",order:1},scene]).chapters[0].scenes.map(s=>s._id),["s","t"]));
+test("empty rejected",()=>assert.throws(()=>organize(project,chapters,[{...scene,content:" "}]),{status:422}));
+test("orphan rejected",()=>assert.throws(()=>organize(project,chapters,[{...scene,chapterId:"missing"}]),{status:409}));
+test("oversize rejected",()=>assert.throws(()=>organize(project,chapters,[{...scene,content:"x".repeat(MAX_BYTES+1)}]),{status:413}));
+test("safe filename",()=>assert.equal(filename("../My Story\r\n"),"My-Story.pdf"));
+test("paragraph normalization",()=>assert.deepEqual(paragraphs("a\r\nb\rc"),["a","b","c"]));
+test("unsupported content",()=>assert.throws(()=>organize(project,chapters,[{...scene,content:{}}]),{status:422}));
