@@ -21,3 +21,6 @@ Both push and pull-request runs for c1e2e706 passed all 24 tests and the fronten
 
 ## Free offline continuity checking
 The default Check continuity (free) action uses local deterministic rules for explicit linked-character ages, eye colors and hair colors. Save the scene and links first. No API key, billing, external request or AI quota is used. Findings quote scene evidence and are saved with the existing history and review states. Optional OpenAI check is separate and requires explicit consent and configured credentials. Local rules do not infer chronology, complex coreference, arbitrary colors or general story logic; findings are advisory and absence of findings is not proof of consistency. The older client consent-only API request still explicitly selects external processing for compatibility. New automated tests and browser integration require verification before merge.
+
+## Final verification update (supersedes earlier pending statements)
+PR 3 merged a2c167b; CI run 47698927203 verified 31/31 tests, successful frontend build, clean dependency audit and Python syntax check. Local screenshots show PDF/DOCX extraction, imported notes, canon settings, profile display, revisions and 3/3 seeded offline contradictions. See qa/verification-results.md. Full production verification remains pending.
