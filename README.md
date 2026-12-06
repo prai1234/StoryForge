@@ -11,7 +11,7 @@ A web-based writing and worldbuilding workspace for fiction writers. StoryForge 
 - Plain-text scene editor, live word count, debounced version-aware autosave and local draft recovery.
 - Scene linking and manual revision snapshots.
 - Professional PDF export with cover, ordered chapters, scene separators and page numbers; editable DOCX export.
-- Optional OpenAI continuity checking of saved scenes and linked references.
+- Free offline character continuity checking and optional OpenAI analysis.
 
 The writer dashboard now includes aggregate statistics, recent activity, project search and optional word goals. Structured relationship links, optional document import and continuity history/review are now included in source. Document imports are disabled by default; see [setup](docs/document-import-setup.md). Rich-text editing and comprehensive timeline checking remain planned. See [implementation status](docs/implementation-status.md).
 
@@ -35,7 +35,7 @@ Prerequisites: Node.js 22 LTS or newer supported LTS, npm, running MongoDB, Git.
 ```sh
 git clone https://github.com/prai1234/StoryForge.git
 cd StoryForge
-git switch feature/storyforge-mvp
+git switch main
 npm install
 ```
 
@@ -96,3 +96,7 @@ Rich-text editing, structured relationships, secure document imports, writing go
 
 ## Deployment
 No live deployment is configured. For a production-like staging environment build the frontend, set NODE_ENV=production and CLIENT_ORIGIN to the HTTPS origin, run npm start behind a TLS reverse proxy and restrict database access. Do not expose an unverified build to public users.
+
+
+## Free offline continuity checking
+The default Check continuity (free) action uses local deterministic rules for explicit linked-character ages, eye colors and hair colors. Save the scene and links first. No API key, billing, external request or AI quota is used. Findings quote scene evidence and are saved with the existing history and review states. Optional OpenAI check is separate and requires explicit consent and configured credentials. Local rules do not infer chronology, complex coreference, arbitrary colors or general story logic; findings are advisory and absence of findings is not proof of consistency. The older client consent-only API request still explicitly selects external processing for compatibility. New automated tests and browser integration require verification before merge.
