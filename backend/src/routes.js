@@ -1,7 +1,7 @@
 import {Router} from "express";
 import {z} from "zod";
 import {createHash} from "node:crypto";
-import {Project,Chapter,Scene,Character,Location,Note,Revision} from "./models.js";
+import {Project,Chapter,Scene,Character,Location,Note,Revision,Analysis} from "./models.js";
 import {authenticate,fail,id} from "./security.js";
 import {wordCount} from "./content.js";
 import {getDashboard} from "./dashboard.js";
@@ -52,14 +52,14 @@ const chapters="/projects/:projectId/chapters";
 api.get(chapters,async(req,res)=>send(res,await Chapter.find({projectId:req.project.id}).sort({order:1,_id:1}).limit(100)));
 api.post(chapters,async(req,res)=>{const b=z.object({title}).strict().parse(req.body);const last=await Chapter.findOne({projectId:req.project.id}).sort({order:-1});send(res,await Chapter.create({...b,projectId:req.project.id,order:(last?.order??-1)+1}),201);});
 api.patch(chapters+"/:chapterId",async(req,res)=>send(res,found(await Chapter.findOneAndUpdate({_id:id.parse(req.params.chapterId),projectId:req.project.id},{$set:z.object({title}).strict().parse(req.body)},{new:true,runValidators:true}))));
-api.delete(chapters+"/:chapterId",async(req,res)=>{const chapterId=id.parse(req.params.chapterId);const filter={projectId:req.project.id,chapterId};found(await Chapter.findOneAndDelete({_id:chapterId,projectId:req.project.id}));const scenes=await Scene.find(filter).select("_id");await Revision.deleteMany({projectId:req.project.id,sceneId:{$in:scenes.map(s=>s._id)}});await Scene.deleteMany(filter);res.sendStatus(204);});
+api.delete(chapters+"/:chapterId",async(req,res)=>{const chapterId=id.parse(req.params.chapterId);const filter={projectId:req.project.id,chapterId};found(await Chapter.findOneAndDelete({_id:chapterId,projectId:req.project.id}));const scenes=await Scene.find(filter).select("_id");await Revision.deleteMany({projectId:req.project.id,sceneId:{$in:scenes.map(s=>s._id)}});await Analysis.deleteMany({projectId:req.project.id,sceneId:{$in:scenes.map(s=>s._id)}});await Scene.deleteMany(filter);res.sendStatus(204);});
 api.get(chapters+"/:chapterId/scenes",async(req,res)=>{const chapterId=id.parse(req.params.chapterId);found(await Chapter.exists({_id:chapterId,projectId:req.project.id}));send(res,await Scene.find({chapterId,projectId:req.project.id}).select("-content").sort({order:1,_id:1}).limit(500));});
 api.post(chapters+"/:chapterId/scenes",async(req,res)=>{const chapterId=id.parse(req.params.chapterId);found(await Chapter.exists({_id:chapterId,projectId:req.project.id}));const b=z.object({title}).strict().parse(req.body);const last=await Scene.findOne({chapterId,projectId:req.project.id}).sort({order:-1});send(res,await Scene.create({...b,chapterId,projectId:req.project.id,order:(last?.order??-1)+1}),201);});
 const scene="/projects/:projectId/scenes/:sceneId";
 const filter=req=>({_id:id.parse(req.params.sceneId),projectId:req.project.id});
 api.get(scene,async(req,res)=>send(res,found(await Scene.findOne(filter(req)))));
 api.patch(scene,async(req,res)=>send(res,found(await Scene.findOneAndUpdate(filter(req),{$set:z.object({title}).strict().parse(req.body)},{new:true,runValidators:true}))));
-api.delete(scene,async(req,res)=>{const s=found(await Scene.findOneAndDelete(filter(req)));await Revision.deleteMany({projectId:req.project.id,sceneId:s._id});res.sendStatus(204);});
+api.delete(scene,async(req,res)=>{const s=found(await Scene.findOneAndDelete(filter(req)));await Revision.deleteMany({projectId:req.project.id,sceneId:s._id});await Analysis.deleteMany({projectId:req.project.id,sceneId:s._id});res.sendStatus(204);});
 api.put(scene+"/content",async(req,res)=>{
  const b=z.object({content:text(500000),expectedContentVersion:z.number().int().positive(),operationId:z.string().uuid()}).strict().parse(req.body);
  const f=filter(req),old=found(await Scene.findOne(f));const digest=createHash("sha256").update(b.content).digest("hex");

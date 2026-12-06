@@ -1,0 +1,17 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {validateUpload} from "../src/documents/validation.js";
+import {groundIssues,isOutdated} from "../src/continuity-validation.js";
+test("accept PDF signature",()=>assert.equal(validateUpload("story.pdf",Buffer.from("%PDF-1.7")).format,"pdf"));
+test("reject fake PDF",()=>assert.throws(()=>validateUpload("story.pdf",Buffer.from("text")),{status:415}));
+test("reject unsafe path",()=>assert.throws(()=>validateUpload("..%2Fstory.txt",Buffer.from("text")),{status:400}));
+test("reject oversized TXT",()=>assert.throws(()=>validateUpload("story.txt",Buffer.alloc(5*1024*1024+1)),{status:413}));
+test("reject unsupported extension",()=>assert.throws(()=>validateUpload("story.exe",Buffer.from("text")),{status:415}));
+test("reject empty file",()=>assert.throws(()=>validateUpload("story.txt",Buffer.alloc(0)),{status:400}));
+const valid={entityId:"a",evidence:"blue eyes",explanation:"Possible mismatch"};
+test("ground evidence and deduplicate",()=>assert.deepEqual(groundIssues([valid,valid,{...valid,entityId:"b"},{...valid,evidence:"fabricated"},{...valid,evidence:" "}],[{_id:"a"}],"blue eyes"),[valid]));
+const analysis={contentVersion:1,referenceVersion:2,referenceVersions:[{kind:"character",entityId:"a",version:3}]};
+test("fresh analysis",()=>assert.equal(isOutdated(analysis,{contentVersion:1,referenceVersion:2},[{kind:"character",entityId:"a",version:3}]),false));
+test("changed reference invalidates analysis",()=>assert.equal(isOutdated(analysis,{contentVersion:1,referenceVersion:2},[{kind:"character",entityId:"a",version:4}]),true));
+test("deleted reference invalidates analysis",()=>assert.equal(isOutdated(analysis,{contentVersion:1,referenceVersion:2},[]),true));
+test("changed scene invalidates analysis",()=>assert.equal(isOutdated(analysis,{contentVersion:2,referenceVersion:2},[]),true));

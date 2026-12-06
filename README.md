@@ -87,7 +87,7 @@ A modular monolith minimizes operational complexity for the MVP. JavaScript and 
 npm test
 npm run build
 ```
-The original MVP includes a word-count test. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
+The suite includes word-count, dashboard, PDF organization, upload validation and continuity evidence/freshness tests. GitHub Actions runs installation, tests, frontend build, dependency audit and parser syntax checks; check Actions for actual results. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
 
 ## Future improvements
 Rich-text editing, structured relationships, secure document imports, writing goals, analysis history, explicit timeline events, global AI cost caps, replay detection, transactional lifecycle coordination, consistent export snapshots, Unicode fonts, backups, CI and monitoring.
