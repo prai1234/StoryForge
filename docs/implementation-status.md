@@ -14,3 +14,6 @@ Regression follow-up: extracted pure upload validation, added 11 tests for valid
 
 ## Windows local verification (2026-12-06)
 User reported 22 existing unit tests passing, API health responding, login and project creation working, and successful DOCX upload after Docker Desktop, Virtual Machine Platform, ClamAV 1.5.5 signatures and the local extraction image were configured. The blank writing-goal bug was traced to the Mongoose integer validator rejecting null; this update allows null while retaining integer/range checks. Development server diagnostics and validation error handling were improved. The original aggregate dashboard remains in source because no aggregate failure was established. New regression tests and CI results are pending verification. PDF/TXT upload, scanner failure paths, production security and full integration remain unverified. Local .env, manuscripts and credentials are not included.
+
+## CI security follow-up
+Both push and pull-request runs for c1e2e706 passed all 24 tests and the frontend build. The high-severity Zod advisory GHSA-mrhx-c7xc-m3w5 failed the audit, skipping the parser check. Upgrade to the audit-recommended Zod 4.6.7; keep the audit blocking. Existing schemas use supported string, object, array and number APIs; verify migration through CI and local API smoke tests before merge. No automatic force audit fix used.
