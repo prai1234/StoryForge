@@ -1,0 +1,25 @@
+name: StoryForge CI
+on:
+  push:
+    branches: [main, feature/storyforge-mvp]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Build frontend
+        run: npm run build
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+      - name: Parser syntax check
+        run: python3 -m py_compile backend/extractor/extract.py
