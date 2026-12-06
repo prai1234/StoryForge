@@ -17,6 +17,6 @@ app.use("/api",rateLimit({windowMs:60000,limit:300}),(_req,res,next)=>{res.set("
 app.use("/api/v1/auth",auth);app.use("/api/v1",api);
 app.use("/api",(_req,res)=>res.status(404).json({error:{message:"Endpoint not found"}}));
 if(production){const dir=fileURLToPath(new URL("../../frontend/dist/",import.meta.url));app.use(express.static(dir));app.get("/{*splat}",(_req,res)=>res.sendFile(path.join(dir,"index.html")));}
-app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const status=err instanceof ZodError?400:err.code===11000?409:err.status||500;res.status(status).json({error:{message:status>=500?"Server operation failed":err instanceof ZodError?"Invalid input":err.code===11000?"Duplicate record":err.message}});});
+app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const invalid=err instanceof ZodError||err instanceof mongoose.Error.ValidationError;const status=invalid?400:err.code===11000?409:err.status||500;if(!production&&status>=500)console.error("StoryForge backend error:",err.name,err.message);res.status(status).json({error:{message:status>=500&&status!==503?"Server operation failed":status===503?"Service unavailable; check local feature configuration":invalid?"Invalid input":err.code===11000?"Duplicate record":err.message}});});
 const server=app.listen(Number(env.PORT)||5000,()=>console.log("StoryForge API ready"));
 for(const signal of ["SIGINT","SIGTERM"])process.once(signal,()=>server.close(async()=>{await mongoose.disconnect();process.exit(0);}));

@@ -8,7 +8,7 @@ export const User=model("User",userSchema);
 const sessionSchema=new Schema({userId:{type:oid,required:true,index:true},tokenHash:{type:String,required:true,unique:true},expiresAt:{type:Date,required:true},revokedAt:{type:Date,default:null}},opts("sessions"));
 sessionSchema.index({expiresAt:1},{expireAfterSeconds:0});
 export const Session=model("Session",sessionSchema);
-export const Project=model("Project",new Schema({ownerId:{type:oid,required:true,index:true},title:{type:String,required:true,maxlength:150},description:str(5000),wordCountGoal:{type:Number,default:null,min:1,max:10000000,validate:Number.isInteger},deletedAt:{type:Date,default:null}},opts("projects")).index({ownerId:1,updatedAt:-1}));
+export const Project=model("Project",new Schema({ownerId:{type:oid,required:true,index:true},title:{type:String,required:true,maxlength:150},description:str(5000),wordCountGoal:{type:Number,default:null,min:1,max:10000000,validate:value=>value===null||Number.isInteger(value)},deletedAt:{type:Date,default:null}},opts("projects")).index({ownerId:1,updatedAt:-1}));
 const parent={projectId:{type:oid,required:true,index:true}};
 export const Chapter=model("Chapter",new Schema({...parent,title:{type:String,required:true},order:{type:Number,required:true}},opts("chapters")).index({projectId:1,order:1}));
 export const Scene=model("Scene",new Schema({...parent,chapterId:{type:oid,required:true},title:{type:String,required:true},order:{type:Number,required:true},content:str(500000),wordCount:{type:Number,default:0},contentVersion:{type:Number,default:1},referenceVersion:{type:Number,default:1},lastOperationId:String,lastOperationDigest:String,linkedCharacterIds:[oid],linkedLocationIds:[oid],linkedNoteIds:[oid]},opts("scenes")).index({chapterId:1,order:1}));

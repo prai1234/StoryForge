@@ -2,7 +2,7 @@
 
 A web-based writing and worldbuilding workspace for fiction writers. StoryForge brings manuscripts, fictional characters, locations, canonical notes and AI-assisted continuity review into one private project workspace.
 
-**Status:** Integrated JavaScript MVP; development and verification are ongoing. This is not a production-certified release.
+**Status:** Integrated JavaScript MVP; local Windows installation and DOCX upload reported working; verification is ongoing. This is not a production-certified release.
 
 ## Features
 - User registration, login, logout and JWT sessions.
@@ -38,6 +38,8 @@ cd StoryForge
 git switch feature/storyforge-mvp
 npm install
 ```
+
+On Windows PowerShell, use `npm.cmd install`, `npm.cmd run dev` and `npm.cmd test` if script execution is blocked.
 
 Copy backend/.env.example to backend/.env (PowerShell: `Copy-Item backend/.env.example backend/.env`; Unix: `cp backend/.env.example backend/.env`).
 
@@ -87,7 +89,7 @@ A modular monolith minimizes operational complexity for the MVP. JavaScript and 
 npm test
 npm run build
 ```
-The suite includes word-count, dashboard, PDF organization, upload validation and continuity evidence/freshness tests. GitHub Actions runs installation, tests, frontend build, dependency audit and parser syntax checks; check Actions for actual results. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
+The suite includes word-count, dashboard, PDF organization, upload validation and continuity evidence/freshness tests. GitHub Actions runs installation, tests, frontend build, dependency audit and parser syntax checks; check Actions for actual results. A local Windows run reported 22 passing tests before the optional-goal regression fix; registration, project creation and DOCX upload were subsequently reported working. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
 
 ## Future improvements
 Rich-text editing, structured relationships, secure document imports, writing goals, analysis history, explicit timeline events, global AI cost caps, replay detection, transactional lifecycle coordination, consistent export snapshots, Unicode fonts, backups, CI and monitoring.
