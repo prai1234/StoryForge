@@ -17,3 +17,7 @@ User reported 22 existing unit tests passing, API health responding, login and p
 
 ## CI security follow-up
 Both push and pull-request runs for c1e2e706 passed all 24 tests and the frontend build. The high-severity Zod advisory GHSA-mrhx-c7xc-m3w5 failed the audit, skipping the parser check. Upgrade to the audit-recommended Zod 4.6.7; keep the audit blocking. Existing schemas use supported string, object, array and number APIs; verify migration through CI and local API smoke tests before merge. No automatic force audit fix used.
+
+
+## Free offline continuity checking
+The default Check continuity (free) action uses local deterministic rules for explicit linked-character ages, eye colors and hair colors. Save the scene and links first. No API key, billing, external request or AI quota is used. Findings quote scene evidence and are saved with the existing history and review states. Optional OpenAI check is separate and requires explicit consent and configured credentials. Local rules do not infer chronology, complex coreference, arbitrary colors or general story logic; findings are advisory and absence of findings is not proof of consistency. The older client consent-only API request still explicitly selects external processing for compatibility. New automated tests and browser integration require verification before merge.
