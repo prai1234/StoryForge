@@ -13,7 +13,7 @@ A web-based writing and worldbuilding workspace for fiction writers. StoryForge 
 - PDF and editable DOCX manuscript export.
 - Optional OpenAI continuity checking of saved scenes and linked references.
 
-Document uploads, expanded analysis history, structured relationships, rich-text editing and comprehensive timeline checking are planned upgrades. See [implementation status](docs/implementation-status.md).
+The writer dashboard now includes aggregate statistics, recent activity, project search and optional word goals. Document uploads, expanded analysis history, structured relationships, rich-text editing and comprehensive timeline checking are planned upgrades. See [implementation status](docs/implementation-status.md).
 
 ## Architecture summary
 React SPA → Axios REST client → Express API → MongoDB via Mongoose. JWT access tokens remain in browser memory; rotating refresh cookies restore sessions. Project ownership is checked on the server. PDFKit and docx generate exports. The OpenAI adapter receives selected scene content and linked references only after consent. AI findings are advisory.

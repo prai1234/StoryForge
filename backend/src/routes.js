@@ -4,11 +4,12 @@ import {createHash} from "node:crypto";
 import {Project,Chapter,Scene,Character,Location,Note,Revision} from "./models.js";
 import {authenticate,fail,id} from "./security.js";
 import {wordCount} from "./content.js";
+import {getDashboard} from "./dashboard.js";
 import {exportManuscript,continuity} from "./integrations.js";
 export const api=Router();
 const title=z.string().trim().min(1).max(150);
 const text=(n=20000)=>z.string().max(n);
-const projectInput=z.object({title,description:text(5000).optional()}).strict();
+const projectInput=z.object({title,description:text(5000).optional(),wordCountGoal:z.number().int().min(1).max(10000000).nullable().optional()}).strict();
 const schemas={
  characters:z.object({name:title,age:z.number().nonnegative().max(1e9).nullable().optional(),appearance:z.object({eyeColor:text(100).optional(),hairColor:text(100).optional(),description:text().optional()}).strict().optional(),personality:text().optional(),relationships:text().optional(),notes:text().optional()}).strict(),
  locations:z.object({name:title,region:text(200).optional(),description:text().optional(),culture:text().optional(),notes:text().optional()}).strict(),
@@ -19,6 +20,7 @@ const send=(res,data,status=200)=>res.status(status).json({data});
 const found=x=>x||fail(404,"Resource not found");
 api.get("/health",(_req,res)=>send(res,{status:"healthy"}));
 api.use(authenticate);
+api.get("/dashboard",getDashboard);
 api.get("/projects",async(req,res)=>send(res,await Project.find({ownerId:req.userId,deletedAt:null}).sort({updatedAt:-1}).limit(100)));
 api.post("/projects",async(req,res)=>send(res,await Project.create({...projectInput.parse(req.body),ownerId:req.userId}),201));
 api.use("/projects/:projectId",async(req,res,next)=>{req.project=found(await Project.findOne({_id:id.parse(req.params.projectId),ownerId:req.userId,deletedAt:null}));next();});
