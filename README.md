@@ -10,7 +10,7 @@ A web-based writing and worldbuilding workspace for fiction writers. StoryForge 
 - Character and location databases and worldbuilding notes.
 - Plain-text scene editor, live word count, debounced version-aware autosave and local draft recovery.
 - Scene linking and manual revision snapshots.
-- PDF and editable DOCX manuscript export.
+- Professional PDF export with cover, ordered chapters, scene separators and page numbers; editable DOCX export.
 - Optional OpenAI continuity checking of saved scenes and linked references.
 
 The writer dashboard now includes aggregate statistics, recent activity, project search and optional word goals. Document uploads, expanded analysis history, structured relationships, rich-text editing and comprehensive timeline checking are planned upgrades. See [implementation status](docs/implementation-status.md).

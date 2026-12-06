@@ -5,3 +5,5 @@ Planned or separately generated, not assumed integrated: structured character re
 Release gates: dependency lockfile, install/build/test, MongoDB/browser tests, transactional deletion/linking, refresh replay/cross-tab coordination, local draft privacy, global AI cap, export snapshot and Unicode font handling, pagination, backups, monitoring, secure document processing, accessibility and UAT, AI accuracy. No live hosting or verified production readiness.
 
 Dashboard upgrade: aggregate statistics and optional writing goals integrated; search covers up to 100 recent projects. Full pagination, resume position and historical activity are still planned. Unit test source added, execution pending. Deletion activity may not be reflected by remaining resource timestamps.
+
+Professional PDF renderer integrated on both PDF routes; Word export preserved. Eight helper tests added; execution and visual PDF verification pending. Latin standard fonts default, optional trusted PDF_FONT_REGULAR/PDF_FONT_BOLD paths. No consistent multi-document snapshot yet; author byline optional and not exposed in project form.

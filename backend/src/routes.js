@@ -5,6 +5,7 @@ import {Project,Chapter,Scene,Character,Location,Note,Revision} from "./models.j
 import {authenticate,fail,id} from "./security.js";
 import {wordCount} from "./content.js";
 import {getDashboard} from "./dashboard.js";
+import {exportPdf,pdfLimit} from "./pdf-export/controller.js";
 import {exportManuscript,continuity} from "./integrations.js";
 export const api=Router();
 const title=z.string().trim().min(1).max(150);
@@ -71,5 +72,6 @@ api.put(scene+"/references",async(req,res)=>{
  for(const [field,Model] of [["linkedCharacterIds",Character],["linkedLocationIds",Location],["linkedNoteIds",Note]]){const ids=links[field];if(new Set(ids).size!==ids.length||await Model.countDocuments({_id:{$in:ids},projectId:req.project.id})!==ids.length)fail(422,"Invalid references");}
  const s=await Scene.findOneAndUpdate({...f,referenceVersion:expectedReferenceVersion},{$set:links,$inc:{referenceVersion:1}},{new:true});if(!s)fail(409,"References changed");send(res,s);
 });
-api.get("/projects/:projectId/export",exportManuscript);
+api.get("/projects/:projectId/export/pdf",pdfLimit,exportPdf);
+api.get("/projects/:projectId/export",(req,res,next)=>req.query.format==="pdf"?pdfLimit(req,res,()=>exportPdf(req,res).catch(next)):exportManuscript(req,res,next));
 api.post(scene+"/continuity",continuity);
