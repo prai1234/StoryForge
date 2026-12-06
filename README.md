@@ -4,6 +4,9 @@ A web-based writing and worldbuilding workspace for fiction writers. StoryForge 
 
 **Status:** Integrated JavaScript MVP; local Windows installation and DOCX upload reported working; verification is ongoing. This is not a production-certified release.
 
+## Project overview
+**Course:** Final Project — AI-Assisted Software Engineering. StoryForge is a functional local web MVP built through iterative AI collaboration and human-led verification. The no-cost continuity checker is the default.
+
 ## Features
 - User registration, login, logout and JWT sessions.
 - Project, chapter and scene management.
@@ -60,18 +63,31 @@ Open http://localhost:5173. API listens on port 5000. Health endpoint: http://lo
 3. Write in the scene editor and confirm the save status.
 4. Add character, location and worldbuilding profiles.
 5. Link references to a scene.
-6. Save a revision or run optional continuity analysis after consenting to external processing.
+6. Save a revision and run Check continuity (free). Select optional OpenAI check only if configured and consented to.
 7. Review potential contradictions and decide whether to edit.
 8. Export the saved manuscript to PDF or Word.
 
 ## AI models and tools used
-ChatGPT assisted with requirements, architecture, prompts, code generation, design review and QA planning. GitHub provides source control and review. The application uses a configurable OpenAI model for continuity analysis; no fixed model or successful live evaluation is claimed. Record additional models/tools actually used and their screenshots in the AI interaction log before academic submission.
+| Tool or model | Role and evidence |
+|---|---|
+| ChatGPT | Planning, requirements, architecture, UI, code generation, debugging, documentation and testing guidance. Exact historical model labels require the original prompt captures. |
+| ChatGPT GitHub connector | Inspected source and logs, created reviewable commits and pull requests. |
+| GitHub Actions / node:test | Independent automated verification, not an AI model. |
+| OpenAI API adapter | Optional runtime feature; live use intentionally declined because of billing. Not counted as a model actually used. |
+| Local rules | Deterministic free continuity checks, not an AI model. |
+
+**Evidence gap:** the project record does not establish use of a second distinct AI model. The student must conduct and capture a genuine independent second-model review before claiming that rubric requirement is met.
 
 ## AI engineering analysis
-Prompt engineering separates instructions from untrusted manuscript data and requests structured findings. Context engineering selects scene-linked facts rather than transmitting the entire project. Specification engineering defines version checks, ownership rules and API contracts. Loop engineering consists of generating changes, reviewing them, testing and correcting defects; the verification loop remains incomplete. AI output is validated and never directly edits manuscripts. Proposed evaluation uses labeled cases and precision/recall/F1 targets of 80% or better; actual measurements are pending.
+- **Prompt engineering:** specify the feature, constraints, expected outputs, validation and acceptance tests; vague error reports were less effective than actual terminal logs.
+- **Context engineering:** use existing modules, API/data contracts, screenshots, stack traces and CI logs; keep source and design synchronized.
+- **Specification engineering:** define optional goal semantics, project ownership, content versions, bounded document processing and exact evidence requirements.
+- **Loop engineering:** plan, implement, run, inspect, revise and verify. PR 1 integrated the MVP; PR 2 added imports, history and CI; PR 3 delivered offline checking. The student installed dependencies, reproduced issues, supplied evidence and merged changes.
+- **Critical evaluation:** AI initially misdiagnosed a project creation failure as a dashboard issue and supplied a replacement. Actual logs revealed the null writing goal validator. The source fix retained the original aggregate dashboard. A high-severity Zod audit finding persisted despite 24 passing tests; upgrading the dependency and adding compatibility tests addressed it without suppressing the audit. The student rejected paid API billing, so free local rules replaced external analysis as the default.
+- **Tradeoffs:** plain text and JavaScript instead of the proposed rich-text/TypeScript architecture; synchronous bounded document worker instead of durable jobs; deterministic rules instead of broad semantic analysis. These choices reduce complexity and cost but limit capabilities.
 
 ## Engineering reflection
-A modular monolith minimizes operational complexity for the MVP. JavaScript and plain-text editing were selected for the integrated implementation instead of the earlier TypeScript/Tiptap proposal. MongoDB accommodates evolving fictional profiles, but cross-collection integrity requires coordinated transactions. Autosave and draft recovery reduce data-loss risk while introducing concurrency and privacy concerns. Generated code is not evidence of correctness; installation, integration, security and browser testing are release gates.
+Retrospective draft for student review: Without AI, I would first define scope and acceptance tests, research the stack, implement vertical slices, then perform manual and automated verification. AI accelerated design exploration, scaffolding, debugging and documentation, but generated code and confident diagnoses were not proof of correctness. I learned to insist on real logs, preserve security checks, protect private configuration, maintain source control and verify results before accepting changes. My decision to avoid paid API billing changed the design and produced a working offline alternative. The sample test demonstrates three explicit contradictions, not universal story understanding. I would improve reproducible installs, integration coverage and evidence collection from the first prompt. See the engineering log for the documented iterations; review this reflection in your own words before submission.
 
 ## Supporting documentation
 - [Requirements and architecture baseline](docs/design-baseline.md)
@@ -82,21 +98,27 @@ A modular monolith minimizes operational complexity for the MVP. JavaScript and 
 - [QA testing strategy](docs/qa/testing-strategy.md)
 - [Security assessment](docs/qa/security-assessment.md)
 - [Implementation status and release gates](docs/implementation-status.md)
-- [AI engineering log template](docs/ai-engineering-log.md)
+- [AI engineering log](docs/ai-engineering-log.md)
+- [Project plan and personas](docs/project-plan.md)
+- [Requirements and user story traceability](docs/requirements-traceability.md)
+- [AI coding context](AGENTS.md)
+- [Verified test results](docs/qa/verification-results.md)
+- [Screenshot evidence index](screenshots/README.md)
+- [Submission checklist](docs/submission-checklist.md)
 
 ## Testing
 ```sh
 npm test
 npm run build
 ```
-The suite includes word-count, dashboard, PDF organization, upload validation and continuity evidence/freshness tests. GitHub Actions runs installation, tests, frontend build, dependency audit and parser syntax checks; check Actions for actual results. A local Windows run reported 22 passing tests before the optional-goal regression fix; registration, project creation and DOCX upload were subsequently reported working. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
+The suite includes word-count, dashboard, PDF organization, upload validation and continuity evidence/freshness tests. GitHub Actions runs installation, tests, frontend build, dependency audit and parser syntax checks; check Actions for actual results. [GitHub Actions run 47698927203](https://github.com/prai1234/StoryForge/actions/runs/47698927203) verified 31 passing tests, frontend build, zero audit findings at the time and Python syntax check. Local screenshots demonstrate registration/login, project and scene editing, character and location display, PDF/DOCX extraction and note import, revision history and three seeded offline continuity contradictions. Full database, browser, AI accuracy, security and performance verification remains pending. Do not use confidential production manuscripts until release gates pass.
 
 ## Future improvements
-Rich-text editing, structured relationships, secure document imports, writing goals, analysis history, explicit timeline events, global AI cost caps, replay detection, transactional lifecycle coordination, consistent export snapshots, Unicode fonts, backups, CI and monitoring.
+Rich-text editing, explicit timeline events, true monetary AI budget, refresh replay defense, transactional lifecycle coordination, consistent export snapshots, Unicode fonts, durable document jobs, lockfile, backups and monitoring.
 
 ## Deployment
 No live deployment is configured. For a production-like staging environment build the frontend, set NODE_ENV=production and CLIENT_ORIGIN to the HTTPS origin, run npm start behind a TLS reverse proxy and restrict database access. Do not expose an unverified build to public users.
 
 
 ## Free offline continuity checking
-The default Check continuity (free) action uses local deterministic rules for explicit linked-character ages, eye colors and hair colors. Save the scene and links first. No API key, billing, external request or AI quota is used. Findings quote scene evidence and are saved with the existing history and review states. Optional OpenAI check is separate and requires explicit consent and configured credentials. Local rules do not infer chronology, complex coreference, arbitrary colors or general story logic; findings are advisory and absence of findings is not proof of consistency. The older client consent-only API request still explicitly selects external processing for compatibility. New automated tests and browser integration require verification before merge.
+The default Check continuity (free) action uses local deterministic rules for explicit linked-character ages, eye colors and hair colors. Save the scene and links first. No API key, billing, external request or AI quota is used. Findings quote scene evidence and are saved with the existing history and review states. Optional OpenAI check is separate and requires explicit consent and configured credentials. Local rules do not infer chronology, complex coreference, arbitrary colors or general story logic; findings are advisory and absence of findings is not proof of consistency. The older client consent-only API request still explicitly selects external processing for compatibility. PR 3 merged after green CI; local browser smoke evidence confirms all three seeded mismatches. Broader accuracy and integration remain unverified.
